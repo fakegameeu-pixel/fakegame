@@ -44,8 +44,9 @@ const copy = {
     backToRoles: "← Atpakaļ pie lomām",
     doneEyebrow: "Gatavs",
     doneTitle: "Loma ir",
-    doneAccent: "tava.",
-    doneLead: (role: string) => `Tu izvēlējies lomu «${role}». Pirms vakara sazināsimies ar tevi pa e-pastu vai tālruni.`,
+    doneAccent: "tava!",
+    doneLead: (role: string) =>
+      `Tu esi izvēlējies lomu «${role}». Un tagad ir laiks tai sagatavoties! Iejūties savā tēlā, pārsteidz pārējos viesus un cīnies par vakara galveno balvu 250 € apmērā! Parādi, uz ko esi spējīgs, jo šajā vakarā uzvarēt var tikai viens!`,
     backHome: "Atpakaļ uz sākumu",
     errors: {
       lookup: "Neizdevās pārbaudīt biļeti.",
