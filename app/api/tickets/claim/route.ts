@@ -20,7 +20,7 @@ type ClaimRequest = {
 
 // Тексты письма с ролью на языке, который гость выбрал на сайте.
 const roleEmailCopy: Record<Locale, { subject: (title: string) => string; greeting: (name: string) => string; confirmed: string; roleLabel: string }> = {
-  lv: { subject: (title) => `Tava loma Fake Wedding: ${title}`, greeting: (name) => `Sveiki, ${name}!`, confirmed: "Tava loma vakarā ir apstiprināta. Biļete", roleLabel: "Tava loma" },
+  lv: { subject: (title) => `Tava loma Fake Wedding: ${title}`, greeting: (name) => `Sveiki, ${name}!`, confirmed: "Tava loma svētku vakaram ir apstiprināta. Biļete", roleLabel: "Tava loma" },
   ru: { subject: (title) => `Твоя роль на Fake Wedding: ${title}`, greeting: (name) => `Здравствуйте, ${name}!`, confirmed: "Твоя роль на вечере подтверждена. Билет", roleLabel: "Твоя роль" },
   en: { subject: (title) => `Your Fake Wedding role: ${title}`, greeting: (name) => `Hello, ${name}!`, confirmed: "Your role for the evening is confirmed. Ticket", roleLabel: "Your role" },
 };
