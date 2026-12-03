@@ -29,6 +29,9 @@ export function Hero({ onReserve }: HeroProps) {
           <a className="fwBtnGhost" href="#how">
             {c.how}
           </a>
+          <a className="fwBtnGhost" href="/choose-role">
+            {c.chooseRole}
+          </a>
         </div>
       </div>
     </section>

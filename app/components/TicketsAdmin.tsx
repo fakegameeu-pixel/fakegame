@@ -103,6 +103,23 @@ export function TicketsPanel({ eventId, eventDate, embedded = false }: { eventId
     }
   }
 
+  async function releaseTicket(ticket: Ticket) {
+    if (!confirm(`Освободить роль у билета ${ticket.number}? Гость будет удалён из участников, роль снова станет свободной.`)) return;
+    try {
+      const response = await fetch("/api/events/tickets/release", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify({ eventId, ticketNumber: ticket.number }),
+      });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(body.error ?? "Не удалось освободить роль.");
+      setNotice(`Роль у билета ${ticket.number} освобождена.`);
+      await load();
+    } catch (caught) {
+      setNotice(caught instanceof Error ? caught.message : "Не удалось освободить роль.");
+    }
+  }
+
   const counts = useMemo(
     () => ({
       total: tickets.length,
@@ -196,6 +213,11 @@ export function TicketsPanel({ eventId, eventDate, embedded = false }: { eventId
               <span className="ticketsContacts">{ticket.email ?? ""}{ticket.phone ? ` · ${ticket.phone}` : ""}</span>
               <span>{ticket.claimedAt ? new Date(ticket.claimedAt).toLocaleString("ru-RU") : "—"}</span>
               <span>
+                {ticket.status === "claimed" && (
+                  <button type="button" className="ticketsRelease" onClick={() => void releaseTicket(ticket)}>
+                    Освободить
+                  </button>
+                )}
                 <button type="button" className="ticketsDelete" onClick={() => void removeTicket(ticket)}>
                   Удалить
                 </button>

@@ -9,7 +9,8 @@ import { InvitationModal } from "./InvitationModal";
 import { type Locale, useI18n } from "../lib/i18n";
 import { localizeRole, type RoleTranslations } from "../lib/roleText";
 
-type Role = { id: string; title: string; description: string; translations?: RoleTranslations };
+type Gender = "male" | "female" | "any";
+type Role = { id: string; title: string; description: string; gender?: Gender; translations?: RoleTranslations };
 type Step = "ticket" | "role" | "contacts" | "done";
 
 const copy = {
@@ -20,6 +21,7 @@ const copy = {
     ticketLead: "Numuru atradīsi savā biļetē vai ielūgumā.",
     ticketLabel: "Biļetes numurs",
     ticketPlaceholder: "Piem., FW-0001",
+    codeLabel: "Slepenais kods (ja tev ir)",
     continue: "Turpināt →",
     checking: "Pārbaudām…",
     roleEyebrow: "2. solis",
@@ -45,8 +47,8 @@ const copy = {
     doneEyebrow: "Gatavs",
     doneTitle: "Loma ir",
     doneAccent: "tava!",
-    doneLead: (role: string) =>
-      `Tu esi izvēlējies lomu «${role}». Un tagad ir laiks tai sagatavoties! Iejūties savā tēlā, pārsteidz pārējos viesus un cīnies par vakara galveno balvu 250 € apmērā! Parādi, uz ko esi spējīgs, jo šajā vakarā uzvarēt var tikai viens!`,
+    doneLead: (role: string, gender: Gender) =>
+      `${gender === "female" ? "Tu esi izvēlējusies lomu" : gender === "male" ? "Tu esi izvēlējies lomu" : "Tava loma ir"} «${role}». Un tagad ir laiks tai sagatavoties! Iejūties savā tēlā, pārsteidz pārējos viesus un cīnies par vakara galveno balvu 250 € apmērā! Parādi, uz ko esi spējīgs, jo šajā vakarā uzvarēt var tikai viens!`,
     backHome: "Atpakaļ uz sākumu",
     errors: {
       lookup: "Neizdevās pārbaudīt biļeti.",
@@ -56,6 +58,7 @@ const copy = {
       eventInactive: "Pasākums šobrīd nav aktīvs.",
       roleTaken: "Šī loma jau ir aizņemta. Izvēlies citu.",
       ticketClaimed: "Šī biļete jau ir izvēlējusies lomu.",
+      invalidCode: "Kods nav derīgs.",
     },
   },
   ru: {
@@ -65,6 +68,7 @@ const copy = {
     ticketLead: "Номер найдёшь на своём билете или приглашении.",
     ticketLabel: "Номер билета",
     ticketPlaceholder: "Например, FW-0001",
+    codeLabel: "Секретный код (если есть)",
     continue: "Продолжить →",
     checking: "Проверяем…",
     roleEyebrow: "2. шаг",
@@ -90,7 +94,7 @@ const copy = {
     doneEyebrow: "Готово",
     doneTitle: "Роль —",
     doneAccent: "твоя.",
-    doneLead: (role: string) => `Ты выбрал роль «${role}». Перед вечером мы свяжемся с тобой по e-mail или телефону.`,
+    doneLead: (role: string, gender: Gender) => `${gender === "female" ? "Ты выбрала роль" : gender === "male" ? "Ты выбрал роль" : "Роль"} «${role}»${gender === "any" ? " закреплена за твоим билетом." : "."} Перед вечером мы свяжемся с тобой по e-mail или телефону.`,
     backHome: "Назад на главную",
     errors: {
       lookup: "Не удалось проверить билет.",
@@ -100,6 +104,7 @@ const copy = {
       eventInactive: "Мероприятие сейчас не активно.",
       roleTaken: "Эта роль уже занята. Выбери другую.",
       ticketClaimed: "Этот билет уже выбрал роль.",
+      invalidCode: "Код не подходит.",
     },
   },
   en: {
@@ -109,6 +114,7 @@ const copy = {
     ticketLead: "You will find the number on your ticket or invitation.",
     ticketLabel: "Ticket number",
     ticketPlaceholder: "E.g., FW-0001",
+    codeLabel: "Secret code (if you have one)",
     continue: "Continue →",
     checking: "Checking…",
     roleEyebrow: "Step 2",
@@ -134,7 +140,7 @@ const copy = {
     doneEyebrow: "Done",
     doneTitle: "The role is",
     doneAccent: "yours.",
-    doneLead: (role: string) => `You chose the role “${role}”. We will contact you by email or phone before the evening.`,
+    doneLead: (role: string, _gender: Gender) => `You chose the role “${role}”. We will contact you by email or phone before the evening.`,
     backHome: "Back to home",
     errors: {
       lookup: "Could not check the ticket.",
@@ -144,9 +150,35 @@ const copy = {
       eventInactive: "The event is not active right now.",
       roleTaken: "This role is already taken. Choose another one.",
       ticketClaimed: "This ticket has already chosen a role.",
+      invalidCode: "This code is not valid.",
     },
   },
 } satisfies Record<Locale, unknown>;
+
+// Гость вводит номер и код через дефис: FW-0001-КОД.
+function splitTicketInput(value: string) {
+  // Номер билета сам содержит дефис (13022027-05), поэтому код идёт после второго дефиса.
+  const parts = value.trim().replace(/\//g, "-").split("-");
+  if (parts.length < 3) return { ticket: parts.join("-"), code: "" };
+  return { ticket: parts.slice(0, 2).join("-"), code: parts.slice(2).join("-") };
+}
+
+// Роли наблюдателей показываем в конце списка, на любом языке.
+function isObserverRole(role: Role) {
+  return [role.title, role.translations?.ru?.title, role.translations?.lv?.title, role.translations?.en?.title].some((text) => /наблюд|novērot|observer/i.test(text ?? ""));
+}
+
+// Одинаковые роли показываем одной карточкой: гость выбирает «роль», а любая свободная из группы подойдёт.
+function groupRoles(list: Role[]) {
+  const groups = new Map<string, { role: Role; count: number }>();
+  for (const role of list) {
+    const key = JSON.stringify([role.title, role.description, role.translations ?? {}]);
+    const group = groups.get(key);
+    if (group) group.count += 1;
+    else groups.set(key, { role, count: 1 });
+  }
+  return [...groups.values()].sort((a, b) => Number(isObserverRole(a.role)) - Number(isObserverRole(b.role)));
+}
 
 async function readError(response: Response) {
   const body = (await response.json().catch(() => ({}))) as { error?: string; code?: string };
@@ -164,6 +196,8 @@ export function ChooseRole() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [claimedTitle, setClaimedTitle] = useState("");
+  const [claimedGender, setClaimedGender] = useState<Gender>("any");
+  const [code, setCode] = useState("");
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
 
   // Сообщения об ошибках приходят с кодом, поэтому выводим их на языке страницы.
@@ -174,15 +208,16 @@ export function ChooseRole() {
       EVENT_INACTIVE: c.errors.eventInactive,
       ROLE_TAKEN: c.errors.roleTaken,
       TICKET_CLAIMED: c.errors.ticketClaimed,
+      INVALID_CODE: c.errors.invalidCode,
     };
     return (code && known[code]) || fallback;
   }
 
-  async function fetchRoles(ticket: string) {
+  async function fetchRoles(ticket: string, accessCode: string) {
     const response = await fetch("/api/tickets/lookup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number: ticket }),
+      body: JSON.stringify({ number: ticket, code: accessCode }),
     });
     if (!response.ok) {
       const body = await readError(response);
@@ -197,7 +232,10 @@ export function ChooseRole() {
     setError("");
     setLoading(true);
     try {
-      setRoles(await fetchRoles(number));
+      const { ticket, code: accessCode } = splitTicketInput(number);
+      setRoles(await fetchRoles(ticket, accessCode));
+      setNumber(ticket);
+      setCode(accessCode);
       setStep("role");
     } catch (caught) {
       const code = (caught as { code?: string }).code;
@@ -238,12 +276,13 @@ export function ChooseRole() {
         // Loma ir aizņemta: pārlādējam sarakstu, lai viesis izvēlētos citu.
         if (body.code === "ROLE_TAKEN") {
           setSelectedRole(undefined);
-          setRoles(await fetchRoles(number).catch(() => []));
+          setRoles(await fetchRoles(number, code).catch(() => []));
           setStep("role");
         }
         return;
       }
       setClaimedTitle(localizeRole(selectedRole, locale).title);
+      setClaimedGender(selectedRole.gender ?? "any");
       setStep("done");
     } catch {
       setError(c.errors.save);
@@ -291,13 +330,14 @@ export function ChooseRole() {
             {error && <p className="fwChooseError" role="alert">{error}</p>}
             {roles.length ? (
               <ul className="fwChooseRoles">
-                {roles.map((role) => {
+                {groupRoles(roles).map(({ role, count }) => {
                   const text = localizeRole(role, locale);
                   return (
                     <li key={role.id}>
                       <button type="button" onClick={() => pickRole(role)}>
                         <strong>{text.title}</strong>
                         {text.description && <span>{text.description}</span>}
+                        {count > 1 && <span className="fwChooseCount">×{count}</span>}
                         <em>{c.chooseRole}</em>
                       </button>
                     </li>
@@ -356,7 +396,7 @@ export function ChooseRole() {
           <section className="fwChoosePanel fwChooseDone">
             <p className="fwEyebrowLight">{c.doneEyebrow}</p>
             <h1 className="fwChooseTitle">{c.doneTitle} <em>{c.doneAccent}</em></h1>
-            <p className="fwChooseLead">{c.doneLead(claimedTitle)}</p>
+            <p className="fwChooseLead">{c.doneLead(claimedTitle, claimedGender)}</p>
             <a className="fwBtnGold" href="/">{c.backHome}</a>
           </section>
         )}

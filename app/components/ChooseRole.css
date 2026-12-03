@@ -298,8 +298,8 @@
 }
 
 .fwChooseRoles span:not(.fwChooseCount) {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
 }
+/* Количество одинаковых ролей в углу карточки, как в админке. */
+.fwChooseRoles li { position: relative; }
+.fwChooseCount { position: absolute; top: 12px; right: 12px; min-width: 32px; padding: 3px 8px; border-radius: 999px; background: #8e2637; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; }

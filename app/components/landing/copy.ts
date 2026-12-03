@@ -17,6 +17,7 @@ const lv = {
     lead: "Tu saņem personīgu ielūgumu un iemeslu saposties. Vakariņas, mūzika un sarunas līdz vēlai naktij, viss kā īstās kāzās.",
     reserve: "Rezervēt vietu →",
     how: "Kā tas notiek?",
+    chooseRole: "Izvēlies savu lomu",
   },
   ribbon: "vienas kāzas ♥ simts noslēpumu ♥ katrs stāsts ir īpašs ♥ visi ir uzaicināti ♥ viens vakars ♥ jaunas pazīšanās ♥ ",
   programme: {
@@ -125,6 +126,7 @@ const ru: LandingCopy = {
     lead: "Ты получаешь личное приглашение и повод нарядиться. Ужин, музыка и разговоры до поздней ночи — всё как на настоящей свадьбе.",
     reserve: "Забронировать место →",
     how: "Как это происходит?",
+    chooseRole: "Выбрать свою роль",
   },
   ribbon: "одна свадьба ♥ сто секретов ♥ каждая история особенная ♥ все приглашены ♥ один вечер ♥ новые знакомства ♥ ",
   programme: {
@@ -231,6 +233,7 @@ const en: LandingCopy = {
     lead: "You receive a personal invitation and a reason to dress up. Dinner, music and conversations until late at night, just like a real wedding.",
     reserve: "Reserve a place →",
     how: "How does it work?",
+    chooseRole: "Choose your role",
   },
   ribbon: "one wedding ♥ a hundred secrets ♥ every story is special ♥ everyone is invited ♥ one evening ♥ new connections ♥ ",
   programme: {
