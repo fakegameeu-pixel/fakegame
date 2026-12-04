@@ -23,7 +23,7 @@ export const roleMeta = [
   { rot: "9deg", left: "210px", tone: "cream" as const },
 ];
 
-export const NEXT_EVENT = { date: "13.02.2027", time: "16:00", price: "€140" };
+export const NEXT_EVENT = { date: "13.02.2027", time: "16:00-24:00", price: "€140" };
 
 export const PHONE = "+37125172252";
 export const WHATSAPP_URL = "https://wa.me/37125172252";
